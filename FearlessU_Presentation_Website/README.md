@@ -25,6 +25,8 @@ The original concept said AI would create new CBT techniques and overcome all ps
 - `app.js`: menu, animations, product demo, modal
 - `privacy.html`: draft privacy principles page
 - `application-draft.md`: accelerator answer framework with placeholders
+- `media/fearlessu-life-beyond-fear-60s.mp4`: 60-second illustrated 4K concept film with original synthesized score (stylized animation, not photoreal Kling footage)
+- `media/fearlessu-life-beyond-fear-poster.jpg`: film poster frame
 
 ## Accessibility
 The site includes semantic landmarks, keyboard focus states, reduced-motion support, labels, a skip link, responsive layouts, and accessible dialog behavior.
