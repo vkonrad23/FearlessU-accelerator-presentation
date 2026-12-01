@@ -65,6 +65,8 @@ The founder section uses the latest supplied JPEG at its original 966×1024 dime
 
 The self-hosted pitch is **61.233 seconds**, 1280×720 H.264/AAC, approximately **3.66 MB**. Its native player has a poster, keyboard-accessible play control, `preload="none"`, no autoplay, English/Ukrainian subtitle tracks, a transcript, and a download fallback. Caption selection follows the page language until the visitor makes an explicit choice; native track changes also update the selector.
 
+The cinematic vision section uses a **60-second illustrated concept film** at 3840×2160 with an original synthesized score. It is a stylized local animation, not photoreal Kling footage or evidence of clinical outcomes; playback is user-initiated and the MP4 can be downloaded.
+
 The recording shows an earlier interface and describes intended AI/therapeutic goals. A prominent notice separates that vision from the current local-rules demo and explicitly states that citing established CBT does not validate FearlessU. A separate **12-second silent screen recording** shows the current goal → optional example → simulated result → possible next-choice flow. It has English/Ukrainian subtitles, a poster, no autoplay, and a download link; the captions describe the screen and are not voiceover.
 
 Media optimization and draft transcription were performed locally; the source recording was not uploaded. Captions are lightly edited draft transcriptions, not a certified human-reviewed transcript. The shared 17-cue source lives in `src/data/pitchTranscript.ts`. After editing it, regenerate and verify both WebVTT files:

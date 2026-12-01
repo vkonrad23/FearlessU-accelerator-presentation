@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { TrustBar } from './TrustBar';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
@@ -15,6 +15,7 @@ export function Hero() {
           <div className="hero-actions">
             <a className="button button-primary" href="#product">{t('Explore FearlessU')} <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></a>
             <a className="text-link" href="#ai-architecture">{t('Research & Innovation')} <ArrowRight size={17} strokeWidth={1.4} aria-hidden="true" /></a>
+            <a className="text-link" href="#vision-film">{t('Watch the brand film')} <Play size={16} strokeWidth={1.5} aria-hidden="true" /></a>
           </div>
         </div>
         <p className="world-caption">
