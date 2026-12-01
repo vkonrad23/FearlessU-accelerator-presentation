@@ -6,6 +6,7 @@ import { AdditiveBlending, DoubleSide, MathUtils, SRGBColorSpace, ShaderMaterial
 import type { Group, Texture } from 'three';
 import { useJourneyStore } from '@/store/journey';
 import { HERO_GUIDE_HEIGHT, HERO_GUIDE_WIDTH, heroSceneLayout } from '@/lib/hero-scene-layout';
+import { publicAssetPath } from '@/lib/public-asset-path';
 import { usePointer } from './usePointer';
 
 const vertexShader = `
@@ -56,7 +57,7 @@ export function HolographicGuide() {
   const targetScale = guide.scale;
   const initialPosition = useMemo(() => [targetX, targetY, -1.6] as [number, number, number], [targetX, targetY]);
   const pointer = usePointer();
-  const loadedTexture = useLoader(TextureLoader, '/ai-companion-hologram.webp') as Texture;
+  const loadedTexture = useLoader(TextureLoader, publicAssetPath('/ai-companion-hologram.webp')) as Texture;
   const texture = useMemo(() => {
     const hologram = loadedTexture.clone();
     hologram.colorSpace = SRGBColorSpace;

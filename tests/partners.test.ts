@@ -7,6 +7,7 @@ import { developmentStatus, founderContact, investorModels, pitchMedia, supportP
 import { pitchCues } from '../src/data/pitchTranscript.ts';
 import { uk } from '../src/i18n/uk.ts';
 import { captionTimestamp, pitchWebVtt } from '../src/lib/pitch-captions.ts';
+import { publicAssetPath } from '../src/lib/public-asset-path.ts';
 
 const translated = (text: string) => {
   assert.ok(uk[text]?.trim(), `Missing Ukrainian translation: ${text}`);
@@ -38,19 +39,24 @@ test('new and updated interface labels never fall back to English in Ukrainian',
 });
 
 test('cinematic concept film is local, deferred, and never autoplayed', () => {
-  const video = new URL('../public/media/fearlessu-life-beyond-fear.mp4', import.meta.url);
+  const video = new URL('../public/media/fearlessu-life-beyond-fear-60s.mp4', import.meta.url);
   const videoBytes = readFileSync(video);
   assert.equal(videoBytes.toString('ascii', 4, 8), 'ftyp');
-  assert.ok(videoBytes.length < 3_000_000);
-  const poster = new URL('../public/media/fearlessu-life-beyond-fear-poster.webp', import.meta.url);
-  assert.ok(statSync(poster).size < 100_000);
-  assert.equal(readFileSync(poster).toString('ascii', 8, 12), 'WEBP');
+  assert.ok(videoBytes.length < 70_000_000);
+  const poster = new URL('../public/media/fearlessu-life-beyond-fear-60s-poster.jpg', import.meta.url);
+  assert.ok(statSync(poster).size < 300_000);
+  assert.deepEqual(readFileSync(poster).subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]));
   const component = readFileSync(new URL('../src/components/journey/VisionFilm.tsx', import.meta.url), 'utf8');
   assert.match(component, /preload="none"/);
   assert.match(component, /controls={started}/);
   assert.match(component, /player\.src = videoPath/);
   assert.doesNotMatch(component, /<source/);
   assert.doesNotMatch(component, /autoPlay/);
+});
+
+test('public asset URLs include the configured export base path', () => {
+  assert.equal(publicAssetPath('/ai-companion-hologram.webp', '/FearlessU-accelerator-presentation'), '/FearlessU-accelerator-presentation/ai-companion-hologram.webp');
+  assert.equal(publicAssetPath('/ai-companion-hologram.webp', ''), '/ai-companion-hologram.webp');
 });
 
 test('built, planned, and research capabilities have distinct explicit limits', () => {
