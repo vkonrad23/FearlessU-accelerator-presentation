@@ -15,7 +15,8 @@ const vertexShader = `
   void main() {
     vUv = uv;
     vec3 p = position;
-    p.z += sin(uv.y * 9.0 + uTime * 0.38) * 0.012;
+    float silhouette = sin(uv.y * 3.14159265) * sin(uv.x * 3.14159265);
+    p.z += silhouette * 0.075 + sin(uv.y * 9.0 + uTime * 0.38) * 0.014;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
 `;
@@ -82,20 +83,20 @@ export function HolographicGuide() {
     root.current.position.x = MathUtils.damp(root.current.position.x, targetX + pointer.current.x * 0.1, 2.1, dt);
     root.current.position.y = MathUtils.damp(root.current.position.y, targetY + Math.sin(elapsed.current * 0.58) * (mobile ? 0.035 : 0.065), 2.1, dt);
     root.current.scale.setScalar(MathUtils.damp(root.current.scale.x, targetScale, 2, dt));
-    root.current.rotation.y = MathUtils.damp(root.current.rotation.y, pointer.current.x * -0.045 + Math.sin(elapsed.current * 0.28) * 0.015, 2.2, dt);
-    root.current.rotation.x = MathUtils.damp(root.current.rotation.x, pointer.current.y * 0.018, 2.2, dt);
+    root.current.rotation.y = MathUtils.damp(root.current.rotation.y, pointer.current.x * -0.078 + Math.sin(elapsed.current * 0.28) * 0.018, 2.2, dt);
+    root.current.rotation.x = MathUtils.damp(root.current.rotation.x, pointer.current.y * 0.028, 2.2, dt);
     material.current.uniforms.uTime.value = elapsed.current;
     material.current.uniforms.uOpacity.value = MathUtils.damp(material.current.uniforms.uOpacity.value, visible, 2.2, dt);
   });
 
   return (
     <group ref={root} position={initialPosition} scale={targetScale}>
-      <mesh position={[0, 0, -0.055]} scale={1.035}>
+      <mesh position={[0, 0, -0.085]} scale={1.045}>
         <planeGeometry args={[HERO_GUIDE_WIDTH, HERO_GUIDE_HEIGHT]} />
-        <meshBasicMaterial map={texture} color="#72e6ad" transparent opacity={0.12} depthWrite={false} side={DoubleSide} blending={AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial map={texture} color="#a6f7c0" transparent opacity={0.095} depthWrite={false} side={DoubleSide} blending={AdditiveBlending} toneMapped={false} />
       </mesh>
       <mesh>
-        <planeGeometry args={[HERO_GUIDE_WIDTH, HERO_GUIDE_HEIGHT, 16, 30]} />
+        <planeGeometry args={[HERO_GUIDE_WIDTH, HERO_GUIDE_HEIGHT, 32, 64]} />
         <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} transparent depthWrite={false} side={DoubleSide} toneMapped={false} />
       </mesh>
     </group>
