@@ -52,6 +52,8 @@
 .mark span:nth-child(3) { height: 22px; opacity: .82; }
 .topbarRight { display: flex; align-items: center; gap: 27px; }
 .deckLabel, .keyboardHint { color: #777487; font-size: 9px; font-weight: 500; letter-spacing: .17em; }
+.mediaLink { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; color: #b7afca !important; font-size: 9px; letter-spacing: .09em; text-decoration: none; transition: color 180ms ease; }
+.mediaLink:hover { color: var(--deck-violet-bright) !important; }
 .languageToggle { display: flex; align-items: center; gap: 5px; color: #777487; font-size: 10px; letter-spacing: .08em; }
 .languageToggle button { min-width: 32px; min-height: 34px; padding: 5px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: inherit; }
 .languageToggle button[aria-pressed="true"], .languageToggle button:hover { color: var(--deck-violet-bright); }
@@ -251,6 +253,8 @@
   .wordmark { gap: 8px; font-size: 12px; }
   .mark { transform: scale(.85) skewY(-22deg); transform-origin: left center; width: 19px; }
   .topbarRight { gap: 10px; }
+  .mediaLink { gap: 4px; font-size: 8px; letter-spacing: .04em; }
+  .mediaLink svg { width: 11px; height: 11px; }
   .languageToggle { font-size: 9px; }
   .languageToggle button { min-width: 29px; }
   .slides { scroll-snap-type: y proximity; }

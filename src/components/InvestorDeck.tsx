@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   LockKeyhole,
   MessageCircle,
+  Play,
   Sparkles,
   Target,
   TrendingUp,
@@ -144,6 +145,9 @@ export function InvestorDeck() {
         </a>
         <div className={styles.topbarRight}>
           <span className={styles.deckLabel}>{t('INVESTOR PRESENTATION')}</span>
+          <a className={styles.mediaLink} href={publicAssetPath('/videos/')}>
+            <Play size={13} aria-hidden="true" />{t('Videos & demos')}
+          </a>
           <div className={styles.languageToggle} role="group" aria-label={t('Choose language')}>
             <button type="button" lang="en" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
             <span aria-hidden="true">/</span>

@@ -52,25 +52,67 @@ test('investor deck interface copy is translated into Ukrainian', () => {
   ['Opening', 'The problem', 'The opportunity', 'Our solution', 'Product experience', 'How it works', 'Technology', 'Differentiation', 'Business model', 'Vision', 'Founder', 'Closing'].forEach(translated);
 });
 
-test('cinematic concept film is local, deferred, and never autoplayed', () => {
-  const video = new URL('../public/media/fearlessu-life-beyond-fear-60s.mp4', import.meta.url);
+test('10-second cinematic concept film uses a real native source and never autoplays', () => {
+  const video = new URL('../public/media/fearlessu-life-beyond-fear.mp4', import.meta.url);
   const videoBytes = readFileSync(video);
   assert.equal(videoBytes.toString('ascii', 4, 8), 'ftyp');
-  assert.ok(videoBytes.length < 70_000_000);
-  const poster = new URL('../public/media/fearlessu-life-beyond-fear-60s-poster.jpg', import.meta.url);
+  assert.ok(videoBytes.length < 5_000_000);
+  const poster = new URL('../public/media/fearlessu-life-beyond-fear-poster.webp', import.meta.url);
   assert.ok(statSync(poster).size < 300_000);
-  assert.deepEqual(readFileSync(poster).subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]));
+  assert.equal(readFileSync(poster).toString('ascii', 8, 12), 'WEBP');
   const component = readFileSync(new URL('../src/components/journey/VisionFilm.tsx', import.meta.url), 'utf8');
-  assert.match(component, /preload="none"/);
+  assert.match(component, /preload="metadata"/);
   assert.match(component, /controls={started}/);
-  assert.match(component, /player\.src = videoPath/);
-  assert.doesNotMatch(component, /<source/);
+  assert.match(component, /<source src={videoPath} type="video\/mp4"/);
+  assert.match(component, /playsInline/);
   assert.doesNotMatch(component, /autoPlay/);
+  assert.doesNotMatch(component, /player\.src\s*=/);
+});
+
+test('founder pitch and interface recording use native MP4 sources with subtitle tracks', () => {
+  for (const media of [pitchMedia, pitchMedia.walkthrough]) {
+    const video = new URL(`../public${media.video}`, import.meta.url);
+    assert.equal(readFileSync(video).toString('ascii', 4, 8), 'ftyp');
+    for (const locale of ['en', 'uk'] as const) {
+      const captions = new URL(`../public${media.captions[locale]}`, import.meta.url);
+      assert.match(readFileSync(captions, 'utf8'), /^WEBVTT\n/);
+    }
+  }
+  const component = readFileSync(new URL('../src/components/journey/PitchVideo.tsx', import.meta.url), 'utf8');
+  assert.match(component, /<source src={pitchVideoPath} type="video\/mp4"/);
+  assert.match(component, /<source src={walkthroughVideoPath} type="video\/mp4"/);
+  assert.match(component, /preload="metadata"/);
+  assert.match(component, /id="interface-recording"/);
+});
+
+test('video library copy has complete Ukrainian translations', () => {
+  const path = new URL('../src/components/VideoLibrary.tsx', import.meta.url);
+  const source = ts.createSourceFile(path.pathname, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't') {
+      const argument = node.arguments[0];
+      if (argument && ts.isStringLiteral(argument)) translated(argument.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  ['Cinematic vision', 'The founder pitch', 'Current interface recording'].forEach(translated);
 });
 
 test('public asset URLs include the configured export base path', () => {
   assert.equal(publicAssetPath('/ai-companion-hologram.webp', '/FearlessU-accelerator-presentation'), '/FearlessU-accelerator-presentation/ai-companion-hologram.webp');
   assert.equal(publicAssetPath('/ai-companion-hologram.webp', ''), '/ai-companion-hologram.webp');
+  for (const asset of [
+    '/media/fearlessu-life-beyond-fear.mp4',
+    pitchMedia.video,
+    pitchMedia.walkthrough.video,
+    pitchMedia.captions.en,
+    pitchMedia.captions.uk,
+    pitchMedia.walkthrough.captions.en,
+    pitchMedia.walkthrough.captions.uk,
+  ]) {
+    assert.equal(publicAssetPath(asset, '/FearlessU-accelerator-presentation'), `/FearlessU-accelerator-presentation${asset}`);
+  }
 });
 
 test('built, planned, and research capabilities have distinct explicit limits', () => {

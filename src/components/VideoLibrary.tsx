@@ -1,0 +1,58 @@
+'use client';
+
+import { ArrowLeft, ArrowUpRight, Play } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { publicAssetPath } from '@/lib/public-asset-path';
+import { PitchVideo } from './journey/PitchVideo';
+import { VisionFilm } from './journey/VisionFilm';
+import styles from './VideoLibrary.module.css';
+
+const chapters = [
+  { id: 'vision-film', number: '01', title: 'Cinematic vision', duration: '00:10' },
+  { id: 'pitch', number: '02', title: 'The founder pitch', duration: '01:01' },
+  { id: 'interface-recording', number: '03', title: 'Current interface recording', duration: '00:12' },
+];
+
+export function VideoLibrary() {
+  const { t } = useLanguage();
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.topbar}>
+        <a className={styles.wordmark} href={publicAssetPath('/')} aria-label={t('Back to the investor presentation')}>
+          <span className={styles.mark} aria-hidden="true"><i /><i /><i /></span>
+          FEARLESS<span>U</span>
+        </a>
+        <a className={styles.backLink} href={publicAssetPath('/')}>
+          <ArrowLeft size={15} aria-hidden="true" />
+          {t('Back to the investor presentation')}
+        </a>
+      </header>
+
+      <section className={styles.intro} aria-labelledby="video-library-title">
+        <p className={styles.kicker}>{t('FEARLESSU ORIGINALS · FILMS & DEMOS')}</p>
+        <h1 id="video-library-title">FEARLESS<span>U</span><br /><em>{t('A world beyond fear.')}</em></h1>
+        <p className={styles.tagline}>{t('Life Beyond Fear. Life Beyond Limits.')}</p>
+        <p className={styles.description}>{t('Explore the original concept film, founder pitch, and recording of the working interface.')}</p>
+        <nav className={styles.chapterNav} aria-label={t('Video experiences')}>
+          {chapters.map((chapter) => (
+            <a key={chapter.id} href={`#${chapter.id}`}>
+              <span className={styles.chapterNumber}>{chapter.number}</span>
+              <span>{t(chapter.title)}</span>
+              <small>{chapter.duration}</small>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </section>
+
+      <VisionFilm />
+      <PitchVideo />
+
+      <footer className={styles.footer}>
+        <p>{t('The film is a concept, the pitch describes an early vision, and the interface capture shows a local-rules prototype—not clinical outcomes or live AI.')}</p>
+        <a href={publicAssetPath('/')}><Play size={14} aria-hidden="true" />{t('Return to the presentation')}</a>
+      </footer>
+    </main>
+  );
+}

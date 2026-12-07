@@ -55,3 +55,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published video and caption assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          check_asset() {
+            local path="$1"
+            local expected_type="$2"
+            local result
+            result="$(curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 --head --output /dev/null --write-out '%{http_code} %{content_type}' "${PAGE_URL%/}/${path}")"
+            case "$result" in
+              "200 ${expected_type}"*) printf '%s: %s\n' "$path" "$result" ;;
+              *) printf 'Unexpected response for %s: %s\n' "$path" "$result" >&2; exit 1 ;;
+            esac
+          }
+
+          check_asset media/fearlessu-life-beyond-fear.mp4 video/mp4
+          check_asset media/fearlessu-pitch.mp4 video/mp4
+          check_asset media/fearlessu-prototype-walkthrough.mp4 video/mp4
+          check_asset media/fearlessu-life-beyond-fear-poster.webp image/webp
+          check_asset media/fearlessu-pitch-poster.webp image/webp
+          check_asset media/fearlessu-prototype-walkthrough-poster.webp image/webp
+          check_asset media/fearlessu-pitch.en.vtt text/vtt
+          check_asset media/fearlessu-pitch.uk.vtt text/vtt
+          check_asset media/fearlessu-prototype-walkthrough.en.vtt text/vtt
+          check_asset media/fearlessu-prototype-walkthrough.uk.vtt text/vtt

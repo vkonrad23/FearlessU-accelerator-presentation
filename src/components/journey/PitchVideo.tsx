@@ -5,10 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { pitchMedia } from '@/data/partnerContent';
 import { pitchCues } from '@/data/pitchTranscript';
 import { captionTimestamp } from '@/lib/pitch-captions';
+import { publicAssetPath } from '@/lib/public-asset-path';
 import { useLanguage, type Locale } from '@/i18n/LanguageProvider';
 import styles from './PitchVideo.module.css';
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const pitchVideoPath = publicAssetPath(pitchMedia.video);
+const pitchPosterPath = publicAssetPath(pitchMedia.poster);
+const walkthroughVideoPath = publicAssetPath(pitchMedia.walkthrough.video);
+const walkthroughPosterPath = publicAssetPath(pitchMedia.walkthrough.poster);
 
 export function PitchVideo() {
   const { locale, t } = useLanguage();
@@ -16,6 +20,7 @@ export function PitchVideo() {
   const walkthroughVideo = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [walkthroughFailed, setWalkthroughFailed] = useState(false);
   const [captionChoice, setCaptionChoice] = useState<Locale | 'off' | null>(null);
   const captionLanguage = captionChoice ?? locale;
   const applyCaptions = useCallback(() => {
@@ -74,7 +79,7 @@ export function PitchVideo() {
         <aside id="pitch-context" className={styles.context}>
           <h3>{t('A vision pitch, not evidence of available treatment')}</h3>
           <p>{t('The recording describes intended AI and therapeutic goals. Today’s demo uses local rules, not live AI, and does not provide trauma or PTSD treatment. The reference to “proven” CBT does not validate FearlessU or any new exercise.')}</p>
-          <a href="#development-status">{t('See what is built and what remains research')} <ArrowRight size={15} aria-hidden="true" /></a>
+          <a href={publicAssetPath('/#slide-07')}>{t('See what is built and what remains research')} <ArrowRight size={15} aria-hidden="true" /></a>
         </aside>
 
         <div className={styles.player}>
@@ -85,8 +90,8 @@ export function PitchVideo() {
             height={720}
             controls
             playsInline
-            preload="none"
-            poster={`${basePath}${pitchMedia.poster}`}
+            preload="metadata"
+            poster={pitchPosterPath}
             aria-labelledby="pitch-title"
             aria-describedby="pitch-description pitch-context"
             tabIndex={0}
@@ -94,10 +99,11 @@ export function PitchVideo() {
             onLoadedMetadata={applyCaptions}
             onError={() => setFailed(true)}
           >
-            <source src={`${basePath}${pitchMedia.video}`} type="video/mp4" />
-            <track kind="captions" srcLang="en" label="English" src={`${basePath}${pitchMedia.captions.en}`} default={locale === 'en'} />
-            <track kind="subtitles" srcLang="uk" label="Українська" src={`${basePath}${pitchMedia.captions.uk}`} default={locale === 'uk'} />
-            {t('Your browser does not support inline video. Use the download link or read the transcript below.')}
+            <source src={pitchVideoPath} type="video/mp4" />
+            <track kind="captions" srcLang="en" label="English" src={publicAssetPath(pitchMedia.captions.en)} default={locale === 'en'} />
+            <track kind="subtitles" srcLang="uk" label="Українська" src={publicAssetPath(pitchMedia.captions.uk)} default={locale === 'uk'} />
+            {t('Your browser does not support inline video. Use the download link or read the transcript below.')}{' '}
+            <a href={pitchVideoPath}>{t('Download video')}</a>
           </video>
           {!started && (
             <button type="button" className={styles.play} onClick={play} aria-controls="founder-pitch-video">
@@ -117,7 +123,7 @@ export function PitchVideo() {
               <option value="off">{t('Off')}</option>
             </select>
           </div>
-          <a href={`${basePath}${pitchMedia.video}`} download><Download size={15} aria-hidden="true" />{t('Download video')} <span>(MP4, 3.7 MB)</span></a>
+          <a href={pitchVideoPath} download><Download size={15} aria-hidden="true" />{t('Download video')} <span>(MP4, 3.7 MB)</span></a>
         </div>
 
         <details className={styles.transcript}>
@@ -130,7 +136,7 @@ export function PitchVideo() {
             </p>
           ))}
         </details>
-        <section className={styles.walkthrough} aria-labelledby="walkthrough-title">
+        <section id="interface-recording" className={styles.walkthrough} aria-labelledby="walkthrough-title">
           <div className={styles.walkthroughHeader}>
             <div>
               <p className="eyebrow">{t('Current interface · screen recording')} <span className={styles.duration}>0:12</span></p>
@@ -145,24 +151,27 @@ export function PitchVideo() {
               height={720}
               controls
               playsInline
-              preload="none"
-              poster={`${basePath}${pitchMedia.walkthrough.poster}`}
+              preload="metadata"
+              poster={walkthroughPosterPath}
               aria-labelledby="walkthrough-title"
               aria-describedby="walkthrough-description"
               onLoadedMetadata={applyCaptions}
+              onError={() => setWalkthroughFailed(true)}
             >
-              <source src={`${basePath}${pitchMedia.walkthrough.video}`} type="video/mp4" />
-              <track kind="subtitles" srcLang="en" label="English guidance" src={`${basePath}${pitchMedia.walkthrough.captions.en}`} default={locale === 'en'} />
-              <track kind="subtitles" srcLang="uk" label="Український опис" src={`${basePath}${pitchMedia.walkthrough.captions.uk}`} default={locale === 'uk'} />
-              {t('Your browser does not support inline video. Use the download link or read the description above.')}
+              <source src={walkthroughVideoPath} type="video/mp4" />
+              <track kind="subtitles" srcLang="en" label="English guidance" src={publicAssetPath(pitchMedia.walkthrough.captions.en)} default={locale === 'en'} />
+              <track kind="subtitles" srcLang="uk" label="Український опис" src={publicAssetPath(pitchMedia.walkthrough.captions.uk)} default={locale === 'uk'} />
+              {t('Your browser does not support inline video. Use the download link or read the description above.')}{' '}
+              <a href={walkthroughVideoPath}>{t('Download screen recording')}</a>
             </video>
           </div>
+          {walkthroughFailed && <p role="alert" className={styles.error}>{t('The screen recording could not load. Download the MP4 or try again later.')}</p>}
           <div className={styles.walkthroughControls}>
             <p>{t('12-second silent capture. The prototype inputs stay in the page session and are not sent to a live AI model.')}</p>
-            <a href={`${basePath}${pitchMedia.walkthrough.video}`} download><Download size={15} aria-hidden="true" />{t('Download screen recording')} <span>(MP4, 475 KiB)</span></a>
+            <a href={walkthroughVideoPath} download><Download size={15} aria-hidden="true" />{t('Download screen recording')} <span>(MP4, 475 KiB)</span></a>
           </div>
         </section>
-        <a href="#contact" className="text-link">{t('Help shape the next stage')} <ArrowRight size={17} aria-hidden="true" /></a>
+        <a href={publicAssetPath('/#slide-12')} className="text-link">{t('Help shape the next stage')} <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
     </section>
   );
