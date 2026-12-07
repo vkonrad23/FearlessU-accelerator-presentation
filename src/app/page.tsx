@@ -1,5 +1,5 @@
-import { Journey } from '@/components/journey/Journey';
+import { InvestorDeck } from '@/components/InvestorDeck';
 
 export default function Home() {
-  return <Journey />;
+  return <InvestorDeck />;
 }

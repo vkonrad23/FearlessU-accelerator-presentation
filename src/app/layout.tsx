@@ -37,8 +37,8 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'FearlessU · Psychological Science, Expanded',
-  description: 'An AI-powered platform exploring personalized psychological support and new evidence-informed CBT approaches. Early-stage research vision; the working demo uses local rules and is not clinically validated.',
+  title: 'FearlessU · Life Beyond Fear. Life Beyond Limits.',
+  description: 'An early-stage, AI-powered CBT platform vision for more personal, structured mental wellness support. Explore the product thesis, working local-rules prototype, research roadmap, and founder.',
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/favicon.svg` },
   robots: { index: true, follow: true },
 };

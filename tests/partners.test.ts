@@ -38,6 +38,20 @@ test('new and updated interface labels never fall back to English in Ukrainian',
   }
 });
 
+test('investor deck interface copy is translated into Ukrainian', () => {
+  const path = new URL('../src/components/InvestorDeck.tsx', import.meta.url);
+  const source = ts.createSourceFile(path.pathname, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't') {
+      const argument = node.arguments[0];
+      if (argument && ts.isStringLiteral(argument)) translated(argument.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  ['Opening', 'The problem', 'The opportunity', 'Our solution', 'Product experience', 'How it works', 'Technology', 'Differentiation', 'Business model', 'Vision', 'Founder', 'Closing'].forEach(translated);
+});
+
 test('cinematic concept film is local, deferred, and never autoplayed', () => {
   const video = new URL('../public/media/fearlessu-life-beyond-fear-60s.mp4', import.meta.url);
   const videoBytes = readFileSync(video);

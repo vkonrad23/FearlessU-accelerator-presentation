@@ -59,9 +59,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
-    document.title = t('FearlessU · Psychological Science, Expanded');
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t('An AI-powered platform exploring personalized psychological support and new evidence-informed CBT approaches. Early-stage research vision; the working demo uses local rules and is not clinically validated.'));
+    const title = t('FearlessU · Life Beyond Fear. Life Beyond Limits.');
+    const description = t('An early-stage, AI-powered CBT platform vision for more personal, structured mental wellness support. Explore the product thesis, working local-rules prototype, research roadmap, and founder.');
+    const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const updateMetadata = () => {
+      document.documentElement.lang = locale;
+      if (document.title !== title) document.title = title;
+      if (descriptionTag?.content !== description) descriptionTag?.setAttribute('content', description);
+    };
+    const observer = new MutationObserver(updateMetadata);
+    observer.observe(document.head, { childList: true, characterData: true, subtree: true });
+    updateMetadata();
+    return () => observer.disconnect();
   }, [locale, t]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
