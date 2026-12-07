@@ -49,7 +49,54 @@ test('investor deck interface copy is translated into Ukrainian', () => {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  ['Opening', 'The problem', 'The opportunity', 'Our solution', 'Product experience', 'How it works', 'Technology', 'Differentiation', 'Business model', 'Vision', 'Founder', 'Closing'].forEach(translated);
+  ['Opening', 'The problem', 'The opportunity', 'What we’ve learned', 'Our solution', 'Product demo', 'How it works', 'Technology', 'Competitors', 'Business model', 'Roadmap', 'Vision', 'Founder', 'The ask'].forEach(translated);
+});
+
+test('new accelerator slide copy and comparison data have Ukrainian translations', () => {
+  [
+    'ACCELERATOR PRESENTATION', 'EARLY VALIDATION', 'What we’ve', 'learned so far.',
+    'STUDENT INTERVIEWS', 'KEY FINDINGS', 'SURVEY', 'IN THEIR WORDS',
+    '[FILL IN: number of student interviews]', '[FILL IN: key finding 1]', '[FILL IN: key finding 2]',
+    '[FILL IN: survey size and result]', '[FILL IN: one anonymized quote]',
+    'A structured practice journey.', 'Structured CBT-informed practice today; AI personalization later, within strict boundaries.',
+    'PRODUCT DEMO', 'HOW IT WORKS', 'COMPETITORS', 'BUSINESS MODEL', 'THE VISION',
+    'Not care or an emergency service.', 'Understand → Track → Reflect → Practice → Improve.',
+    'A clear path from local prototype to carefully reviewed AI.', 'A clear wedge', 'in a crowded field.',
+    'Named product comparison', 'DIMENSION', 'Focus', 'Experience structure', 'Personalization', 'Progress', 'Clinical evidence',
+    'CBT-based emotional support', 'CBT-informed mood & anxiety support', 'Meditation, sleep & mental wellness',
+    'CBT chatbot; legacy consumer app', 'Speaking-confidence practice', 'AI chat + guided exercises',
+    'Conversational CBT exercises', 'Courses, meditations & coaching', 'Scripted, structured CBT dialogue',
+    'Fixed-choice local-rules prototype', '[VERIFY: current personalization features]', '[VERIFY: current product availability]',
+    'None today; constrained AI planned', 'Mood tracking', '[VERIFY: user-facing progress tools]',
+    '[VERIFY: current access and tracking]', 'No saved progress', 'Peer-reviewed research reported by Wysa',
+    'Stanford research publicly reported by Youper', '[VERIFY: evidence specific to listed programs]',
+    '[VERIFY: study citations and current relevance]', 'No clinical validation claimed',
+    'Based on public information; not a benchmark.', 'Primary hypothesis: university wellbeing pilot',
+    'Buyer', 'University wellbeing or student-support team', 'Measure',
+    'Usability, engagement, perceived usefulness, and safety signals', 'Duration', '[FILL IN: rough pilot duration]', 'Later options',
+    'D2C subscription', 'Employers', 'Research partnerships', 'Months 0–2', 'Months 2–4', 'Months 4–6',
+    'Learn & test', 'Review & refine', 'Prepare a pilot',
+    'Student interviews: [FILL IN: target count]', 'Prototype usability tests: [FILL IN: target count]',
+    'Clinical advisor onboarded: [FILL IN: date/role]', 'Privacy and safety review: [FILL IN: reviewer or target]',
+    'University pilot proposal: [FILL IN: target date]', 'Pilot readiness: [FILL IN: measurable target]',
+    'Building with a clinical advisor:', "[FILL IN: name/role or 'in conversation with ...']", 'No clinical qualification is claimed.',
+    'What we claim, and what we don’t', 'EXISTS TODAY',
+    'Local-rules prototype; no live AI; no stored data.', 'Constrained AI personalization; privacy-first architecture.',
+    'RESEARCH VISION', 'Clinical review and validation.', 'THE ASK', 'What we’re', 'looking for.',
+    'FUNDING / SUPPORT', '[FILL IN: amount and what it covers]', 'CLINICAL ADVISOR / REVIEWER',
+    'Help shape safe, evidence-informed product decisions.', 'UNIVERSITY / USABILITY PARTNER',
+    'Help test the prototype with adult students.', 'What you get in 6 months:',
+    '[FILL IN: measurable milestone 1]', '[FILL IN: measurable milestone 2]', '[FILL IN: measurable milestone 3]',
+    'Email the founder', 'Connect on LinkedIn',
+  ].forEach(translated);
+});
+
+test('investor deck navigation and slide indices use the 14-slide order', () => {
+  const source = readFileSync(new URL('../src/components/InvestorDeck.tsx', import.meta.url), 'utf8');
+  assert.match(source, /Array\.from\(\{ length: 14 \}/);
+  assert.match(source, /padStart\(2, '0'\)} \/ 14/);
+  assert.match(source, /<i>\/<\/i> 14/);
+  assert.deepEqual([...source.matchAll(/\{slide\((\d+),/g)].map(([, index]) => Number(index)), Array.from({ length: 14 }, (_, index) => index));
 });
 
 test('10-second cinematic concept film uses a real native source and never autoplays', () => {

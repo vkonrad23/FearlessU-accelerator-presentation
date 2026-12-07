@@ -12,7 +12,6 @@ import {
   Eye,
   Heart,
   HeartHandshake,
-  LockKeyhole,
   MessageCircle,
   Play,
   Sparkles,
@@ -27,7 +26,7 @@ import { publicAssetPath } from '@/lib/public-asset-path';
 import { HeroProductPreview } from './journey/HeroProductPreview';
 import styles from './InvestorDeck.module.css';
 
-const slideIds = Array.from({ length: 12 }, (_, index) => `slide-${String(index + 1).padStart(2, '0')}`);
+const slideIds = Array.from({ length: 14 }, (_, index) => `slide-${String(index + 1).padStart(2, '0')}`);
 
 const process = [
   { icon: Compass, label: 'Understand', description: 'Name a goal in everyday language.' },
@@ -41,15 +40,39 @@ const slideLabels = [
   'Opening',
   'The problem',
   'The opportunity',
+  'What we’ve learned',
   'Our solution',
-  'Product experience',
+  'Product demo',
   'How it works',
   'Technology',
-  'Differentiation',
+  'Competitors',
   'Business model',
+  'Roadmap',
   'Vision',
   'Founder',
-  'Closing',
+  'The ask',
+];
+
+const competitorSources = [
+  { name: 'Wysa', href: 'https://www.wysa.com/clinical-evidence' },
+  { name: 'Youper', href: 'https://www.youper.ai/' },
+  { name: 'Headspace', href: 'https://www.headspace.com/app' },
+  { name: 'Woebot (legacy)', href: 'https://woebothealth.com/' },
+  { name: 'FearlessU', href: undefined },
+];
+
+const competitorRows = [
+  { label: 'Focus', values: ['CBT-based emotional support', 'CBT-informed mood & anxiety support', 'Meditation, sleep & mental wellness', 'CBT chatbot; legacy consumer app', 'Speaking-confidence practice'] },
+  { label: 'Experience structure', values: ['AI chat + guided exercises', 'Conversational CBT exercises', 'Courses, meditations & coaching', 'Scripted, structured CBT dialogue', 'Fixed-choice local-rules prototype'] },
+  { label: 'Personalization', values: ['AI-personalized support', 'AI-guided personalization', '[VERIFY: current personalization features]', '[VERIFY: current product availability]', 'None today; constrained AI planned'] },
+  { label: 'Progress', values: ['Mood tracking', 'Mood tracking', '[VERIFY: user-facing progress tools]', '[VERIFY: current access and tracking]', 'No saved progress'] },
+  { label: 'Clinical evidence', values: ['Peer-reviewed research reported by Wysa', 'Stanford research publicly reported by Youper', '[VERIFY: evidence specific to listed programs]', '[VERIFY: study citations and current relevance]', 'No clinical validation claimed'] },
+];
+
+const roadmap = [
+  { phase: 'Months 0–2', title: 'Learn & test', items: ['Student interviews: [FILL IN: target count]', 'Prototype usability tests: [FILL IN: target count]'] },
+  { phase: 'Months 2–4', title: 'Review & refine', items: ['Clinical advisor onboarded: [FILL IN: date/role]', 'Privacy and safety review: [FILL IN: reviewer or target]'] },
+  { phase: 'Months 4–6', title: 'Prepare a pilot', items: ['University pilot proposal: [FILL IN: target date]', 'Pilot readiness: [FILL IN: measurable target]'] },
 ];
 
 function SlideHeading({ number, eyebrow, title, lead }: {
@@ -130,7 +153,7 @@ export function InvestorDeck() {
       key={slideIds[index]}
       ref={(element) => { slides.current[index] = element; }}
       className={`${styles.slide} ${extraClass ?? ''}`}
-      aria-label={`${String(index + 1).padStart(2, '0')} / 12 · ${t(slideLabels[index])}`}
+      aria-label={`${String(index + 1).padStart(2, '0')} / 14 · ${t(slideLabels[index])}`}
     >
       {content}
     </section>
@@ -144,7 +167,7 @@ export function InvestorDeck() {
           FEARLESS<span>U</span>
         </a>
         <div className={styles.topbarRight}>
-          <span className={styles.deckLabel}>{t('INVESTOR PRESENTATION')}</span>
+          <span className={styles.deckLabel}>{t('ACCELERATOR PRESENTATION')}</span>
           <a className={styles.mediaLink} href={publicAssetPath('/videos/')}>
             <Play size={13} aria-hidden="true" />{t('Videos & demos')}
           </a>
@@ -192,7 +215,6 @@ export function InvestorDeck() {
               </article>;
             })}
           </div>
-          <p className={styles.evidenceNote}><span className={styles.statusDot} />{t('A problem hypothesis to validate with people—not a market-size or clinical-outcome claim.')}</p>
         </div>)}
 
         {slide(2, <div className={styles.frame}>
@@ -207,13 +229,24 @@ export function InvestorDeck() {
             </div>
             <div className={styles.opportunityCopy}>
               <p className={styles.opportunityStatement}>{t('A more accessible bridge between insight and a small, self-directed next step—designed to complement professional care, never replace it.')}</p>
-              <div className={styles.hypothesis}><span>{t('INITIAL BEACHHEAD HYPOTHESIS')}</span><strong>{t('Adult students · everyday speaking confidence')}</strong><small>{t('Audience need, buyer demand, and willingness to pay remain unvalidated.')}</small></div>
+              <div className={styles.hypothesis}><span>{t('INITIAL BEACHHEAD')}</span><strong>{t('Adult students · everyday speaking confidence')}</strong></div>
             </div>
           </div>
         </div>)}
 
         {slide(3, <div className={styles.frame}>
-          <SlideHeading number="04" eyebrow="OUR SOLUTION" title={<>{t('Not another AI chatbot.')}<br /><em>{t('A structured CBT platform.')}</em></>} lead="FearlessU’s product vision pairs personalized support with a visible, evidence-informed practice journey." />
+          <SlideHeading number="04" eyebrow="EARLY VALIDATION" title={<>{t('What we’ve')}<br /><em>{t('learned so far.')}</em></>} lead="Early discovery, not clinical evidence." />
+          <div className={styles.validationGrid}>
+            <article className={styles.validationCard}><span>{t('STUDENT INTERVIEWS')}</span><strong>{t('[FILL IN: number of student interviews]')}</strong></article>
+            <article className={styles.validationCard}><span>{t('KEY FINDINGS')}</span><strong>{t('[FILL IN: key finding 1]')}</strong><p>{t('[FILL IN: key finding 2]')}</p></article>
+            <article className={styles.validationCard}><span>{t('SURVEY')}</span><strong>{t('[FILL IN: survey size and result]')}</strong></article>
+          </div>
+          <blockquote className={styles.validationQuote}><span>{t('IN THEIR WORDS')}</span><p>“{t('[FILL IN: one anonymized quote]')}”</p></blockquote>
+          <p className={styles.validationCaption}>{t('Early discovery, not clinical evidence.')}</p>
+        </div>)}
+
+        {slide(4, <div className={styles.frame}>
+          <SlideHeading number="05" eyebrow="OUR SOLUTION" title={<>{t('Not another chatbot.')}<br /><em>{t('A structured practice journey.')}</em></>} lead="Structured CBT-informed practice today; AI personalization later, within strict boundaries." />
           <div className={styles.solutionGrid}>
             {[
               ['01', 'Start with your goal', 'Context before advice.'],
@@ -224,24 +257,24 @@ export function InvestorDeck() {
               <span>{number}</span><h3>{t(title)}</h3><p>{t(detail)}</p>
             </article>)}
           </div>
-          <div className={styles.solutionFooter}><LockKeyhole size={16} aria-hidden="true" /><p>{t('The working demonstration uses fixed choices and local rules. It is not a live AI product or clinically validated care.')}</p></div>
         </div>)}
 
-        {slide(4, <div className={`${styles.frame} ${styles.productFrame}`}>
+        {slide(5, <div className={`${styles.frame} ${styles.productFrame}`}>
           <div className={styles.productStory}>
-            <SlideHeading number="05" eyebrow="PRODUCT EXPERIENCE" title={<>{t('A first step,')}<br /><em>{t('made personal.')}</em></>} lead="An interactive look at the current local prototype—not a live AI session." />
+            <SlideHeading number="06" eyebrow="PRODUCT DEMO" title={<>{t('A first step,')}<br /><em>{t('made personal.')}</em></>} lead="An interactive look at the current local-rules prototype." />
             <div className={styles.productProof}>
               <p><Check size={15} aria-hidden="true" />{t('Choose an everyday goal')}</p>
               <p><Check size={15} aria-hidden="true" />{t('Adjust the perceived difficulty')}</p>
               <p><Check size={15} aria-hidden="true" />{t('Explore an optional next step')}</p>
               <span>{t('Inputs stay in this session. Nothing is sent or saved.')}</span>
+              <p className={styles.demoSafety}>{t('Not care or an emergency service.')} <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">{t('Find a helpline')}</a></p>
             </div>
           </div>
           <div className={styles.mockupShell}><div className={styles.mockupTop}><span /><span /><span /><small>{t('FEARLESSU · LOCAL DEMO')}</small></div><HeroProductPreview /></div>
         </div>, styles.productSlide)}
 
-        {slide(5, <div className={styles.frame}>
-          <SlideHeading number="06" eyebrow="HOW IT WORKS" title={<>{t('A clear path from')}<br /><em>{t('insight to practice.')}</em></>} lead="The intended experience makes every suggestion explainable and every next step optional." />
+        {slide(6, <div className={styles.frame}>
+          <SlideHeading number="07" eyebrow="HOW IT WORKS" title={<>{t('A clear path from')}<br /><em>{t('insight to practice.')}</em></>} lead="Understand → Track → Reflect → Practice → Improve." />
           <ol className={styles.processFlow}>
             {process.map((step, index) => {
               const Icon = step.icon;
@@ -252,111 +285,123 @@ export function InvestorDeck() {
               </li>;
             })}
           </ol>
-          <p className={styles.evidenceNote}><span className={styles.statusDot} />{t('The current prototype demonstrates an in-session loop; it does not persist progress between visits.')}</p>
         </div>)}
 
-        {slide(6, <div className={styles.frame}>
-          <SlideHeading number="07" eyebrow="TECHNOLOGY & TRUST" title={<>{t('Build with evidence.')}<br /><em>{t('Earn the right to scale.')}</em></>} lead="A deliberate technology path separates what exists today from what responsible AI could become." />
+        {slide(7, <div className={styles.frame}>
+          <SlideHeading number="08" eyebrow="TECHNOLOGY & TRUST" title={<>{t('Build with evidence.')}<br /><em>{t('Earn the right to scale.')}</em></>} lead="A clear path from local prototype to carefully reviewed AI." />
           <div className={styles.techColumns}>
             <article className={styles.techCard} data-state="built">
               <span className={styles.stateTag}><span />{t('BUILT IN PROTOTYPE')}</span><h3>{t('Structured foundation')}</h3>
               <ul><li>{t('CBT-informed interaction patterns')}</li><li>{t('Deterministic local rules')}</li><li>{t('Temporary, in-session reflection')}</li></ul>
-              <small>{t('No live model or stored health data.')}</small>
             </article>
             <article className={styles.techCard} data-state="planned">
               <span className={styles.stateTag}><span />{t('PLANNED')}</span><h3>{t('Personalization layer')}</h3>
               <ul><li>{t('Constrained AI personalization')}</li><li>{t('Progress insights and user control')}</li><li>{t('Privacy-first architecture and human escalation paths')}</li></ul>
-              <small>{t('Requires technical, privacy, and safety review.')}</small>
             </article>
             <article className={styles.techCard} data-state="research">
               <span className={styles.stateTag}><span />{t('LONG-TERM RESEARCH')}</span><h3>{t('Expert-led discovery')}</h3>
               <ul><li>{t('Clinically reviewed protocols')}</li><li>{t('Candidate exercises for evaluation')}</li><li>{t('Appropriate clinical validation')}</li></ul>
-              <small>{t('Research vision only; not implemented.')}</small>
             </article>
           </div>
-          <p className={styles.privacyLine}><LockKeyhole size={15} aria-hidden="true" />{t('Privacy-conscious by design is a product requirement—not a claim of production-grade security today.')}</p>
           <p id="ai-safety" className={`${styles.privacyLine} ${styles.supportLine}`}>
             <HeartHandshake size={15} aria-hidden="true" />
-            {t('Human support routes must be clear. This prototype is not care or an emergency service.')}
+            {t('Not care or an emergency service.')}
             <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">{t('Find a helpline')} <ArrowUpRight size={13} aria-hidden="true" /></a>
           </p>
         </div>)}
 
-        {slide(7, <div className={styles.frame}>
-          <SlideHeading number="08" eyebrow="COMPETITIVE DIFFERENTIATION" title={<>{t('From answers')}<br /><em>{t('to a practice journey.')}</em></>} lead="A product thesis to test—not a claim of proven superiority." />
-          <div className={styles.comparisonTable} role="table" aria-label={t('Category-level product design comparison')}>
-            <div className={styles.comparisonHeader} role="row"><span role="columnheader">{t('CATEGORY')}</span><span role="columnheader">{t('COMMON DESIGN FOCUS*')}</span><span role="columnheader">{t('FEARLESSU HYPOTHESIS')}</span></div>
-            {[
-              ['AI chat companions', 'Open-ended conversation', 'Guided, bounded steps'],
-              ['Meditation apps', 'Mindfulness and relaxation', 'Cognitive reflection + practice'],
-              ['Digital CBT programs', 'Structured exercises', 'Personalization + visible feedback'],
-            ].map(([category, focus, hypothesis]) => <div className={styles.comparisonRow} role="row" key={category}>
-              <strong role="cell">{t(category)}</strong><span role="cell">{t(focus)}</span><span role="cell"><ArrowRight size={14} aria-hidden="true" />{t(hypothesis)}</span>
-            </div>)}
-            <div className={`${styles.comparisonRow} ${styles.ownRow}`} role="row"><strong role="cell">{t('FearlessU today')}</strong><span role="cell">{t('Local-rules prototype')}</span><span role="cell"><Check size={14} aria-hidden="true" />{t('An interaction concept to validate')}</span></div>
-          </div>
-          <p className={styles.competitorFootnote}>{t('*Category-level framing only. Products vary; no named-product audit, head-to-head benchmark, or defensible moat is claimed.')}</p>
-        </div>)}
-
         {slide(8, <div className={styles.frame}>
-          <SlideHeading number="09" eyebrow="BUSINESS MODEL" title={<>{t('Several paths to impact.')}<br /><em>{t('All still hypotheses.')}</em></>} lead="Potential models to validate alongside user need, buyer fit, privacy, and appropriate evidence." />
-          <div className={styles.businessGrid}>
-            {[
-              { icon: Sparkles, name: 'Freemium → premium', audience: 'Direct-to-consumer', detail: 'Optional subscription for guided journeys and progress tools.' },
-              { icon: Compass, name: 'Institutional pilot', audience: 'Universities', detail: 'A scoped wellbeing or student-success partnership.' },
-              { icon: Heart, name: 'Workplace wellbeing', audience: 'Employers', detail: 'Voluntary access, shaped by buyer requirements and safeguards.' },
-              { icon: Brain, name: 'Research partnerships', audience: 'Healthcare & research', detail: 'Expert-governed collaboration; not a current care channel.' },
-            ].map((model) => {
-              const Icon = model.icon;
-              return <article className={styles.businessCard} key={model.name}>
-                <Icon size={19} aria-hidden="true" /><span>{t('PROPOSED MODEL')}</span>
-                <h3>{t(model.name)}</h3><strong>{t(model.audience)}</strong><p>{t(model.detail)}</p>
-              </article>;
-            })}
+          <SlideHeading number="09" eyebrow="COMPETITORS" title={<>{t('A clear wedge')}<br /><em>{t('in a crowded field.')}</em></>} lead="Bounded, step-by-step speaking-confidence practice for adult students." />
+          <div className={styles.comparisonScroll}>
+            <div className={styles.comparisonTable} role="table" aria-label={t('Named product comparison')}>
+              <div className={styles.comparisonHeader} role="row"><span role="columnheader">{t('DIMENSION')}</span>{competitorSources.map((source) => <span role="columnheader" key={source.name}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.name}<ArrowUpRight size={11} aria-hidden="true" /></a> : source.name}</span>)}</div>
+              {competitorRows.map((row) => <div className={styles.comparisonRow} role="row" key={row.label}>
+                <strong role="rowheader">{t(row.label)}</strong>{row.values.map((value, index) => <span role="cell" key={`${row.label}-${competitorSources[index].name}`}>{t(value)}</span>)}
+              </div>)}
+            </div>
           </div>
-          <p className={styles.evidenceNote}><span className={styles.statusDot} />{t('No revenue, pricing, signed partnerships, or market size is claimed. These models are unvalidated.')}</p>
+          <p className={styles.competitorFootnote}>{t('Based on public information; not a benchmark.')}</p>
         </div>)}
 
-        {slide(9, <div className={`${styles.frame} ${styles.visionFrame}`}>
+        {slide(9, <div className={styles.frame}>
+          <SlideHeading number="10" eyebrow="BUSINESS MODEL" title={<>{t('Start with one')}<br /><em>{t('focused pilot hypothesis.')}</em></>} />
+          <article className={styles.primaryPilot}>
+            <div><span>{t('PRIMARY HYPOTHESIS')}</span><h3>{t('Primary hypothesis: university wellbeing pilot')}</h3></div>
+            <p><strong>{t('Buyer')}</strong> · {t('University wellbeing or student-support team')}</p>
+            <p><strong>{t('Measure')}</strong> · {t('Usability, engagement, perceived usefulness, and safety signals')}</p>
+            <p><strong>{t('Duration')}</strong> · {t('[FILL IN: rough pilot duration]')}</p>
+          </article>
+          <div className={styles.laterOptions}>
+            <h3>{t('Later options')}</h3>
+            {[
+              'D2C subscription',
+              'Employers',
+              'Research partnerships',
+            ].map((option) => <span key={option}>{t(option)}</span>)}
+          </div>
+        </div>)}
+
+        {slide(10, <div className={styles.frame}>
+          <SlideHeading number="11" eyebrow="ROADMAP · NEXT 6 MONTHS" title={<>{t('Prove the need.')}<br /><em>{t('Prepare responsibly.')}</em></>} />
+          <div className={styles.roadmap}>
+            {roadmap.map((phase) => <article className={styles.roadmapPhase} key={phase.phase}>
+              <span>{t(phase.phase)}</span><h3>{t(phase.title)}</h3>
+              <ul>{phase.items.map((item) => <li key={item}>{t(item)}</li>)}</ul>
+            </article>)}
+          </div>
+        </div>)}
+
+        {slide(11, <div className={`${styles.frame} ${styles.visionFrame}`}>
           <div className={styles.visionVisual} aria-hidden="true"><span /><span /><span /><Sparkles size={28} /></div>
-          <SlideHeading number="10" eyebrow="THE VISION" title={<>{t('A world where')}<br /><em>{t('fear doesn’t set the limits.')}</em></>} lead="An intelligent, human-centered companion that helps people build healthier thinking patterns—one thoughtful step at a time." />
+          <SlideHeading number="12" eyebrow="THE VISION" title={<>{t('A world where')}<br /><em>{t('fear doesn’t set the limits.')}</em></>} lead="An intelligent, human-centered companion that helps people build healthier thinking patterns—one thoughtful step at a time." />
           <div className={styles.visionPrinciples}>
             <span>{t('AI with clear boundaries')}</span><i /><span>{t('Psychology grounded in evidence')}</span><i /><span>{t('People in control')}</span>
           </div>
-          <p className={styles.visionNote}>{t('Ambition is not evidence. Clinical review, safety evaluation, and validation come before therapeutic claims.')}</p>
         </div>, styles.visionSlide)}
 
-        {slide(10, <div className={`${styles.frame} ${styles.founderFrame}`}>
+        {slide(12, <div className={`${styles.frame} ${styles.founderFrame}`}>
           <div className={styles.founderPortrait}>
             <Image src={publicAssetPath('/media/vladyslav-konrad.jpg')} width={966} height={1024} sizes="(max-width: 700px) 45vw, 320px" alt={t('Portrait of FearlessU founder Vladyslav Konrad')} />
             <span>{t('SOLO TECHNICAL FOUNDER')}</span>
           </div>
           <div className={styles.founderStory}>
-            <SlideHeading number="11" eyebrow="THE FOUNDER" title={<>{t('Vladyslav')}<br /><em>{t('Konrad.')}</em></>} lead={founder.bio} />
+            <SlideHeading number="13" eyebrow="THE FOUNDER" title={<>{t('Vladyslav')}<br /><em>{t('Konrad.')}</em></>} lead={founder.bio} />
             <div className={styles.founderFacts}>
               <p><span>01</span>{t('Software Engineering background')}</p>
               <p><span>02</span>{t('Java development experience')}</p>
               <p><span>03</span>{t('AI & software engineering interests')}</p>
               <p><span>04</span>{t('Product vision & technical leadership')}</p>
             </div>
-            <p className={styles.founderBoundary}>{t('Clinical design and therapeutic research require qualified collaborators. No clinical qualification is claimed.')}</p>
+            <p className={styles.founderBoundary}>{t('Building with a clinical advisor:')} {t("[FILL IN: name/role or 'in conversation with ...']")}</p>
+            <p className={styles.founderBoundary}>{t('No clinical qualification is claimed.')}</p>
           </div>
+          <section className={styles.claims} aria-labelledby="claims-title">
+            <h3 id="claims-title">{t('What we claim, and what we don’t')}</h3>
+            <div className={styles.claimsColumns}>
+              <article><span>{t('EXISTS TODAY')}</span><p>{t('Local-rules prototype; no live AI; no stored data.')}</p></article>
+              <article><span>{t('PLANNED')}</span><p>{t('Constrained AI personalization; privacy-first architecture.')}</p></article>
+              <article><span>{t('RESEARCH VISION')}</span><p>{t('Clinical review and validation.')}</p></article>
+            </div>
+            <p className={styles.claimSafety}>{t('Not care, not an emergency service')} · <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">{t('Find a helpline')}</a></p>
+          </section>
         </div>)}
 
-        {slide(11, <>
-          <div className={styles.closingGlow} aria-hidden="true" />
-          <div className={`${styles.frame} ${styles.closingFrame}`}>
-            <p className={styles.eyebrow}><span>12</span>{t('THE NEXT STEP STARTS HERE')}</p>
-            <h2>FEARLESS<span>U</span></h2>
-            <p className={styles.tagline}>{t('Life Beyond Fear. Life Beyond Limits.')}</p>
-            <p className={styles.closingText}>{t('Let’s build a more thoughtful future for mental wellness—grounded in evidence, designed around people.')}</p>
-            <div className={styles.closingActions}>
-              <a className={styles.primaryButton} href={`mailto:${founderContact.email}?subject=${encodeURIComponent('FearlessU — research & product collaboration')}`}>{t('Start a conversation')} <ArrowUpRight size={16} aria-hidden="true" /></a>
-              <a className={styles.secondaryButton} href={founderContact.linkedin} target="_blank" rel="noopener noreferrer">{t('Connect with the founder')} <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </div>
-            <p className={styles.closingAsk}>{t('Seeking research partners, usability collaborators, and qualified clinical reviewers.')}</p>
+        {slide(13, <div className={`${styles.frame} ${styles.askFrame}`}>
+          <SlideHeading number="14" eyebrow="THE ASK" title={<>{t('What we’re')}<br /><em>{t('looking for.')}</em></>} />
+          <div className={styles.askCards}>
+            <article><span>{t('FUNDING / SUPPORT')}</span><strong>{t('[FILL IN: amount and what it covers]')}</strong></article>
+            <article><span>{t('CLINICAL ADVISOR / REVIEWER')}</span><strong>{t('Help shape safe, evidence-informed product decisions.')}</strong></article>
+            <article><span>{t('UNIVERSITY / USABILITY PARTNER')}</span><strong>{t('Help test the prototype with adult students.')}</strong></article>
           </div>
-        </>, styles.closing)}
+          <div className={styles.sixMonthOutcomes}>
+            <h3>{t('What you get in 6 months:')}</h3>
+            <p>{t('[FILL IN: measurable milestone 1]')} · {t('[FILL IN: measurable milestone 2]')} · {t('[FILL IN: measurable milestone 3]')}</p>
+          </div>
+          <div className={styles.closingActions}>
+            <a className={styles.primaryButton} href={`mailto:${founderContact.email}?subject=${encodeURIComponent('FearlessU — accelerator conversation')}`}>{t('Email the founder')} <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className={styles.secondaryButton} href={founderContact.linkedin} target="_blank" rel="noopener noreferrer">{t('Connect on LinkedIn')} <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
+        </div>)}
       </main>
 
       <footer className={styles.controls}>
@@ -369,7 +414,7 @@ export function InvestorDeck() {
           />)}
         </nav>
         <div className={styles.slideControls}>
-          <span className={styles.counter}>{String(active + 1).padStart(2, '0')} <i>/</i> 12</span>
+          <span className={styles.counter}>{String(active + 1).padStart(2, '0')} <i>/</i> 14</span>
           <button type="button" aria-label={t('Previous slide')} onClick={() => goTo(active - 1)} disabled={active === 0}><ArrowLeft size={17} aria-hidden="true" /></button>
           <button type="button" aria-label={t('Next slide')} onClick={() => goTo(active + 1)} disabled={active === slideIds.length - 1}><ArrowRight size={17} aria-hidden="true" /></button>
         </div>
