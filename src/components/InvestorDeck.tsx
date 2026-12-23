@@ -99,36 +99,83 @@ export function InvestorDeck() {
 
   const goTo = (index: number) => {
     const target = Math.min(slideIds.length - 1, Math.max(0, index));
-    slides.current[target]?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'start',
+    const root = scrollArea.current;
+    const slide = slides.current[target];
+    if (!root || !slide) return;
+    root.scrollTo({
+      top: slide.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
-    setActive(target);
+    if (window.location.hash !== `#${slideIds[target]}`) {
+      window.history.pushState(null, '', `#${slideIds[target]}`);
+    }
   };
 
   useEffect(() => {
     const root = scrollArea.current;
     if (!root) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const index = slideIds.indexOf(entry.target.id);
-          if (index >= 0) setActive(index);
-        }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const marker = root.getBoundingClientRect().top + root.clientHeight * 0.4;
+      let current = 0;
+      slides.current.forEach((slide, index) => {
+        if (slide && slide.getBoundingClientRect().top <= marker) current = index;
+      });
+      setActive(current);
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
+    const followHash = () => {
+      let id = 'slide-01';
+      try { id = decodeURIComponent(window.location.hash.slice(1)) || id; } catch { return; }
+      const element = document.getElementById(id);
+      const slide = element?.closest<HTMLElement>('[data-slide]');
+      if (slide && root.contains(slide)) {
+        root.scrollTo({
+          top: slide.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop,
+          behavior: 'instant',
+        });
+        schedule();
       }
-    }, { root, threshold: 0.55 });
-
-    slides.current.forEach((slide) => { if (slide) observer.observe(slide); });
-    return () => observer.disconnect();
+    };
+    root.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', followHash);
+    window.addEventListener('popstate', followHash);
+    followHash();
+    schedule();
+    return () => {
+      root.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', followHash);
+      window.removeEventListener('popstate', followHash);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.closest('input, select, textarea, [contenteditable="true"], video, audio')) return;
+      if (event.key === ' ' && target instanceof HTMLElement && target.closest('button, a, summary')) return;
+      if (target instanceof HTMLElement && target.closest('[data-comparison-scroll]') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 
-      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+      const root = scrollArea.current;
+      const currentSlide = slides.current[active];
+      if (root && currentSlide && !(target instanceof HTMLElement && target.closest('button, a, summary'))) {
+        const viewport = root.getBoundingClientRect();
+        const bounds = currentSlide.getBoundingClientRect();
+        const forward = ['ArrowDown', 'PageDown', ' '].includes(event.key);
+        const backward = ['ArrowUp', 'PageUp'].includes(event.key) || (event.key === ' ' && event.shiftKey);
+        if ((forward && !event.shiftKey && bounds.bottom > viewport.bottom + 2) ||
+            (backward && bounds.top < viewport.top - 2)) return;
+      }
+
+      if (event.key === ' ' && event.shiftKey) {
+        event.preventDefault();
+        goTo(active - 1);
+      } else if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
         event.preventDefault();
         goTo(active + 1);
       } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
@@ -153,6 +200,9 @@ export function InvestorDeck() {
       key={slideIds[index]}
       ref={(element) => { slides.current[index] = element; }}
       className={`${styles.slide} ${extraClass ?? ''}`}
+      data-slide={index + 1}
+      data-active={active === index ? 'true' : undefined}
+      inert={active !== index}
       aria-label={`${String(index + 1).padStart(2, '0')} / 14 · ${t(slideLabels[index])}`}
     >
       {content}
@@ -312,7 +362,7 @@ export function InvestorDeck() {
 
         {slide(8, <div className={styles.frame}>
           <SlideHeading number="09" eyebrow="COMPETITORS" title={<>{t('A clear wedge')}<br /><em>{t('in a crowded field.')}</em></>} lead="Bounded, step-by-step speaking-confidence practice for adult students." />
-          <div className={styles.comparisonScroll}>
+          <div className={styles.comparisonScroll} data-comparison-scroll tabIndex={0}>
             <div className={styles.comparisonTable} role="table" aria-label={t('Named product comparison')}>
               <div className={styles.comparisonHeader} role="row"><span role="columnheader">{t('DIMENSION')}</span>{competitorSources.map((source) => <span role="columnheader" key={source.name}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.name}<ArrowUpRight size={11} aria-hidden="true" /></a> : source.name}</span>)}</div>
               {competitorRows.map((row) => <div className={styles.comparisonRow} role="row" key={row.label}>
@@ -405,7 +455,16 @@ export function InvestorDeck() {
       </main>
 
       <footer className={styles.controls}>
-        <span className={styles.keyboardHint}>{t('ARROW KEYS TO NAVIGATE')}</span>
+        <div className={styles.currentSlide}>
+          <span className={styles.keyboardHint}>{t('ARROW KEYS TO NAVIGATE')}</span>
+          <span className={styles.currentLabel}>{t(slideLabels[active])}</span>
+          <label className={styles.slideSelect}>
+            <span className="sr-only">{t('Presentation slides')}</span>
+            <select value={active} onChange={(event) => goTo(Number(event.target.value))}>
+              {slideLabels.map((label, index) => <option key={label} value={index}>{String(index + 1).padStart(2, '0')} · {t(label)}</option>)}
+            </select>
+          </label>
+        </div>
         <nav className={styles.slideDots} aria-label={t('Presentation slides')}>
           {slideIds.map((id, index) => <button
             type="button" key={id} aria-label={`${t('Go to slide')} ${index + 1}: ${t(slideLabels[index])}`}

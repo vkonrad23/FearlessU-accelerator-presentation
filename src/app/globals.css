@@ -464,3 +464,38 @@ h1 em, h2 em { color: var(--color-gold); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Shared surfaces for the presentation and its local prototype dialog. */
+:root {
+  --color-background: #080b14;
+  --color-deep: #0d1220;
+  --color-forest: #141b2d;
+  --color-cream: #f5f7ff;
+  --color-muted: #a3aec4;
+  --color-gold: #b6a5ff;
+  --color-cool: #52d9f2;
+  --glass-fill: rgb(20 27 45 / 88%);
+  --glass-fill-strong: #141b2d;
+  --glass-border: rgb(163 174 196 / 23%);
+  --glass-highlight: rgb(245 247 255 / 8%);
+  --depth-shadow-dark: 0 24px 70px rgb(0 0 0 / 40%);
+}
+.journey-preview {
+  background: radial-gradient(ellipse at 100% 0%, rgb(82 123 255 / 13%), transparent 45%), #0d1220;
+  border-color: var(--glass-border);
+  box-shadow: 0 30px 90px rgb(0 0 0 / 50%);
+  backdrop-filter: none;
+}
+.journey-preview::backdrop { background: rgb(8 11 20 / 78%); backdrop-filter: blur(5px); }
+.journey-preview h2 { font-family: var(--font-body), Arial, sans-serif; font-size: clamp(34px, 5vw, 48px); font-weight: 500; }
+.journey-preview .button-primary {
+  background: linear-gradient(115deg, #527bff, #765ce3);
+  color: #fff;
+  border: 1px solid rgb(182 165 255 / 28%);
+}
+.journey-preview .eyebrow, .journey-preview .text-link { color: var(--color-gold); }
+.journey-preview .crisis-support, .journey-preview .preview-result, .journey-preview .preview-summary {
+  background: var(--glass-fill);
+  border-color: var(--glass-border);
+  backdrop-filter: none;
+}

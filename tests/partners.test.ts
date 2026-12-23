@@ -122,7 +122,7 @@ test('founder pitch and interface recording use native MP4 sources with subtitle
     assert.equal(readFileSync(video).toString('ascii', 4, 8), 'ftyp');
     for (const locale of ['en', 'uk'] as const) {
       const captions = new URL(`../public${media.captions[locale]}`, import.meta.url);
-      assert.match(readFileSync(captions, 'utf8'), /^WEBVTT\n/);
+      assert.match(readFileSync(captions, 'utf8'), /^WEBVTT\r?\n/);
     }
   }
   const component = readFileSync(new URL('../src/components/journey/PitchVideo.tsx', import.meta.url), 'utf8');

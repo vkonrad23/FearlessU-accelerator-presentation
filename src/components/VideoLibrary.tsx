@@ -14,7 +14,7 @@ const chapters = [
 ];
 
 export function VideoLibrary() {
-  const { t } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
 
   return (
     <main className={styles.page}>
@@ -23,17 +23,26 @@ export function VideoLibrary() {
           <span className={styles.mark} aria-hidden="true"><i /><i /><i /></span>
           FEARLESS<span>U</span>
         </a>
-        <a className={styles.backLink} href={publicAssetPath('/')}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          {t('Back to the investor presentation')}
-        </a>
+        <div className={styles.headerActions}>
+          <a className={styles.backLink} href={publicAssetPath('/')}>
+            <ArrowLeft size={15} aria-hidden="true" />
+            {t('Back to the investor presentation')}
+          </a>
+          <div className={styles.languageToggle} role="group" aria-label={t('Choose language')}>
+            <button type="button" lang="en" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
+            <button type="button" lang="uk" aria-pressed={locale === 'uk'} onClick={() => setLocale('uk')}>УКР</button>
+          </div>
+        </div>
       </header>
 
       <section className={styles.intro} aria-labelledby="video-library-title">
+        <div className={styles.introVisual} aria-hidden="true"><span /><span /><span /></div>
+        <div className={styles.introCopy}>
         <p className={styles.kicker}>{t('FEARLESSU ORIGINALS · FILMS & DEMOS')}</p>
         <h1 id="video-library-title">FEARLESS<span>U</span><br /><em>{t('A world beyond fear.')}</em></h1>
         <p className={styles.tagline}>{t('Life Beyond Fear. Life Beyond Limits.')}</p>
         <p className={styles.description}>{t('Explore the original concept film, founder pitch, and recording of the working interface.')}</p>
+        </div>
         <nav className={styles.chapterNav} aria-label={t('Video experiences')}>
           {chapters.map((chapter) => (
             <a key={chapter.id} href={`#${chapter.id}`}>
