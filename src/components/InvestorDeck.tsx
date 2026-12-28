@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import { AncientVision } from './AncientVision';
+import { LaurelMark } from './LaurelMark';
 import {
   ArrowDown,
   ArrowLeft,
@@ -213,7 +215,7 @@ export function InvestorDeck() {
     <div className={styles.deck}>
       <header className={styles.topbar}>
         <a className={styles.wordmark} href="#slide-01" onClick={(event) => { event.preventDefault(); goTo(0); }}>
-          <span className={styles.mark} aria-hidden="true"><span /><span /><span /></span>
+          <span className={styles.laurel}><LaurelMark /></span>
           FEARLESS<span>U</span>
         </a>
         <div className={styles.topbarRight}>
@@ -232,9 +234,7 @@ export function InvestorDeck() {
 
       <main id="deck-slides" className={styles.slides} ref={scrollArea} tabIndex={-1}>
         {slide(0, <>
-          <div className={styles.coverImage} aria-hidden="true">
-            <Image src={publicAssetPath('/fearlessu-adventure.webp')} alt="" fill priority sizes="100vw" />
-          </div>
+          <AncientVision active={active === 0} />
           <div className={styles.coverShade} aria-hidden="true" />
           <div className={`${styles.frame} ${styles.coverFrame}`}>
             <div className={styles.coverCopy}>

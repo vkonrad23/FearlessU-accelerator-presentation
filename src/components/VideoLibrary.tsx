@@ -5,6 +5,7 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { publicAssetPath } from '@/lib/public-asset-path';
 import { PitchVideo } from './journey/PitchVideo';
 import { VisionFilm } from './journey/VisionFilm';
+import { LaurelMark } from './LaurelMark';
 import styles from './VideoLibrary.module.css';
 
 const chapters = [
@@ -20,7 +21,7 @@ export function VideoLibrary() {
     <main className={styles.page}>
       <header className={styles.topbar}>
         <a className={styles.wordmark} href={publicAssetPath('/')} aria-label={t('Back to the investor presentation')}>
-          <span className={styles.mark} aria-hidden="true"><i /><i /><i /></span>
+          <span className={styles.laurel}><LaurelMark /></span>
           FEARLESS<span>U</span>
         </a>
         <div className={styles.headerActions}>

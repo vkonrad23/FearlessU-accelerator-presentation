@@ -3,6 +3,8 @@ import { partnersUk } from './partners.uk.ts';
 /** Ukrainian copy for the active website and its interactive prototype. */
 export const uk: Record<string, string> = {
   ...partnersUk,
+  'Pause background animation': 'Призупинити фонову анімацію',
+  'Play background animation': 'Відтворити фонову анімацію',
   'Videos & demos': 'Відео та демонстрації',
   'Back to the investor presentation': 'Повернутися до презентації для інвесторів',
   'FEARLESSU ORIGINALS · FILMS & DEMOS': 'FEARLESSU · ФІЛЬМИ ТА ДЕМОНСТРАЦІЇ',
