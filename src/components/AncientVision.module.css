@@ -1,6 +1,6 @@
 .art { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #10251b; }
 .art :global(img), .art video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
-.art video { position: absolute; inset: 0; opacity: 0; }
+.art video { position: absolute; inset: 0; opacity: 0; transition: opacity 450ms ease; }
 .art video.ready { opacity: 1; }
 .toggle {
   position: absolute;
@@ -16,10 +16,16 @@
   background: rgb(11 27 19 / 75%);
   color: #ead7a3;
   cursor: pointer;
+  transition: background-color 240ms ease, border-color 240ms ease, transform 240ms ease;
 }
-.toggle:hover { background: #254735; }
+.toggle:hover { background: #254735; border-color: #ddc58a; }
+.toggle:active { transform: scale(.95); }
 @media (max-width: 700px) {
   .art { bottom: auto; height: var(--cover-art-height); }
   .art :global(img), .art video { object-position: 49% 24%; }
   .toggle { top: calc(var(--cover-art-height) - 52px); right: 16px; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art video, .toggle { transition: none; }
+  .toggle:active { transform: none; }
 }

@@ -11,13 +11,18 @@ export function AncientVision({ active }: { active: boolean }) {
   const { t } = useLanguage();
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setEnabled(!preference.matches);
+    const update = () => {
+      setEnabled(!preference.matches);
+      setPaused(false);
+      if (preference.matches) setReady(false);
+    };
     update();
     preference.addEventListener('change', update);
     return () => preference.removeEventListener('change', update);
@@ -25,7 +30,7 @@ export function AncientVision({ active }: { active: boolean }) {
 
   useEffect(() => {
     const element = video.current;
-    if (!element || !enabled || !active) {
+    if (!element || !enabled || !active || paused) {
       element?.pause();
       return;
     }
@@ -39,7 +44,7 @@ export function AncientVision({ active }: { active: boolean }) {
       element.pause();
       document.removeEventListener('visibilitychange', syncVisibility);
     };
-  }, [enabled, active, failed]);
+  }, [enabled, active, paused, failed]);
 
   return (
     <>
@@ -64,8 +69,13 @@ export function AncientVision({ active }: { active: boolean }) {
           type="button"
           aria-label={playing ? t('Pause background animation') : t('Play background animation')}
           onClick={() => {
-            if (playing) setPlaying(false);
-            setEnabled(!playing);
+            if (playing) {
+              setPaused(true);
+              setPlaying(false);
+            } else {
+              setEnabled(true);
+              setPaused(false);
+            }
           }}
         >
           {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
