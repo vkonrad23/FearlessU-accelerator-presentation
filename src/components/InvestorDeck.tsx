@@ -20,11 +20,12 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { founder } from '@/data/businessContent';
 import { founderContact } from '@/data/partnerContent';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { publicAssetPath } from '@/lib/public-asset-path';
+import { deckDuration, deckEase } from '@/lib/deck-motion';
 import { HeroProductPreview } from './journey/HeroProductPreview';
 import styles from './InvestorDeck.module.css';
 
@@ -98,20 +99,47 @@ export function InvestorDeck() {
   const [active, setActive] = useState(0);
   const slides = useRef<Array<HTMLElement | null>>([]);
   const scrollArea = useRef<HTMLElement>(null);
+  const navigation = useRef<{ frame: number; target: number } | null>(null);
 
-  const goTo = (index: number) => {
+  const cancelNavigation = useCallback(() => {
+    if (navigation.current) window.cancelAnimationFrame(navigation.current.frame);
+    navigation.current = null;
+    if (scrollArea.current) delete scrollArea.current.dataset.navigating;
+  }, []);
+
+  const goTo = useCallback((index: number) => {
     const target = Math.min(slideIds.length - 1, Math.max(0, index));
     const root = scrollArea.current;
     const slide = slides.current[target];
     if (!root || !slide) return;
-    root.scrollTo({
-      top: slide.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
+    cancelNavigation();
+    const start = root.scrollTop;
+    const end = slide.getBoundingClientRect().top - root.getBoundingClientRect().top + start;
     if (window.location.hash !== `#${slideIds[target]}`) {
       window.history.pushState(null, '', `#${slideIds[target]}`);
     }
-  };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(end - start) < 2) {
+      root.scrollTo({ top: end, behavior: 'instant' });
+      setActive(target);
+      return;
+    }
+    root.dataset.navigating = 'true';
+    const duration = deckDuration(end - start, root.clientHeight);
+    let started: number | undefined;
+    const tick = (time: number) => {
+      started ??= time;
+      const progress = Math.min(1, (time - started) / duration);
+      root.scrollTop = start + (end - start) * deckEase(progress);
+      if (progress < 1) {
+        navigation.current = { frame: window.requestAnimationFrame(tick), target };
+      } else {
+        root.scrollTop = end;
+        cancelNavigation();
+        setActive(target);
+      }
+    };
+    navigation.current = { frame: window.requestAnimationFrame(tick), target };
+  }, [cancelNavigation]);
 
   useEffect(() => {
     const root = scrollArea.current;
@@ -119,6 +147,7 @@ export function InvestorDeck() {
     let frame = 0;
     const measure = () => {
       frame = 0;
+      if (navigation.current) return;
       const marker = root.getBoundingClientRect().top + root.clientHeight * 0.4;
       let current = 0;
       slides.current.forEach((slide, index) => {
@@ -141,6 +170,10 @@ export function InvestorDeck() {
       }
     };
     root.addEventListener('scroll', schedule, { passive: true });
+    const interrupt = () => { if (navigation.current) { cancelNavigation(); schedule(); } };
+    root.addEventListener('wheel', interrupt, { passive: true });
+    root.addEventListener('touchstart', interrupt, { passive: true });
+    root.addEventListener('pointerdown', interrupt, { passive: true });
     window.addEventListener('resize', schedule);
     window.addEventListener('hashchange', followHash);
     window.addEventListener('popstate', followHash);
@@ -148,12 +181,16 @@ export function InvestorDeck() {
     schedule();
     return () => {
       root.removeEventListener('scroll', schedule);
+      root.removeEventListener('wheel', interrupt);
+      root.removeEventListener('touchstart', interrupt);
+      root.removeEventListener('pointerdown', interrupt);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', followHash);
       window.removeEventListener('popstate', followHash);
       window.cancelAnimationFrame(frame);
+      cancelNavigation();
     };
-  }, []);
+  }, [cancelNavigation]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -164,6 +201,7 @@ export function InvestorDeck() {
       if (target instanceof HTMLElement && target.closest('[data-comparison-scroll]') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 
       const root = scrollArea.current;
+      const currentIndex = navigation.current?.target ?? active;
       const currentSlide = slides.current[active];
       if (root && currentSlide && !(target instanceof HTMLElement && target.closest('button, a, summary'))) {
         const viewport = root.getBoundingClientRect();
@@ -176,13 +214,13 @@ export function InvestorDeck() {
 
       if (event.key === ' ' && event.shiftKey) {
         event.preventDefault();
-        goTo(active - 1);
+        goTo(currentIndex - 1);
       } else if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
         event.preventDefault();
-        goTo(active + 1);
+        goTo(currentIndex + 1);
       } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
         event.preventDefault();
-        goTo(active - 1);
+        goTo(currentIndex - 1);
       } else if (event.key === 'Home') {
         event.preventDefault();
         goTo(0);
@@ -194,7 +232,7 @@ export function InvestorDeck() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active]);
+  }, [active, goTo]);
 
   const slide = (index: number, content: ReactNode, extraClass?: string) => (
     <section
@@ -474,8 +512,8 @@ export function InvestorDeck() {
         </nav>
         <div className={styles.slideControls}>
           <span className={styles.counter}>{String(active + 1).padStart(2, '0')} <i>/</i> 14</span>
-          <button type="button" aria-label={t('Previous slide')} onClick={() => goTo(active - 1)} disabled={active === 0}><ArrowLeft size={17} aria-hidden="true" /></button>
-          <button type="button" aria-label={t('Next slide')} onClick={() => goTo(active + 1)} disabled={active === slideIds.length - 1}><ArrowRight size={17} aria-hidden="true" /></button>
+          <button type="button" aria-label={t('Previous slide')} onClick={() => goTo((navigation.current?.target ?? active) - 1)} disabled={active === 0 && !navigation.current}><ArrowLeft size={17} aria-hidden="true" /></button>
+          <button type="button" aria-label={t('Next slide')} onClick={() => goTo((navigation.current?.target ?? active) + 1)} disabled={active === slideIds.length - 1 && !navigation.current}><ArrowRight size={17} aria-hidden="true" /></button>
         </div>
       </footer>
     </div>

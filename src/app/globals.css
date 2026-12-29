@@ -499,3 +499,7 @@ h1 em, h2 em { color: var(--color-gold); font-weight: 400; }
   border-color: var(--glass-border);
   backdrop-filter: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
