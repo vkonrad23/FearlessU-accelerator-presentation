@@ -9,7 +9,7 @@ out.mkdir(parents=True, exist_ok=True)
 scene.render.image_settings.media_type = "IMAGE"
 scene.render.image_settings.file_format = "PNG"
 scene.render.resolution_percentage = int(os.environ.get("CITY_MOTION_PERCENT", "50"))
-scene.eevee.taa_render_samples = 12
+scene.eevee.taa_render_samples = int(os.environ.get("CITY_MOTION_SAMPLES", "12"))
 step = int(os.environ.get("CITY_MOTION_STEP", "15"))
 if step < 1:
     raise ValueError("CITY_MOTION_STEP must be positive")

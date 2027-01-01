@@ -29,4 +29,17 @@ The saved scene packs its textures. Rebuilding requires the files in `assets`. S
 
 ## Motion preview
 
-The playable preview is an upscaled, optically interpolated 1080p60 review copy. It uses sampled 40% resolution Blender renders. For final image quality, render all 3,600 frames using the full-resolution settings above.
+The website-ready 1080p60 version uses sampled full-resolution Blender renders with optical-flow interpolation between them. For the highest fidelity without synthesized in-between frames, render all 3,600 frames using the full-resolution settings above.
+
+## High-resolution web export
+
+For a sharper 1080p60 web version without rendering every timeline frame, render full-resolution frames at 16 Eevee samples every 15 frames, then interpolate the in-between motion. Run from the repository root in PowerShell:
+
+```powershell
+$env:CITY_MOTION_DIR = "artifacts/fearless-city/full-resolution"
+$env:CITY_MOTION_PERCENT = "100"
+$env:CITY_MOTION_SAMPLES = "16"
+$env:CITY_MOTION_STEP = "15"
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b blender/city/FearlessU_City.blend --python blender/city/render_motion_preview.py
+py -3 blender/city/encode_motion_preview.py artifacts/fearless-city/full-resolution artifacts/fearless-city/FearlessU_1080p60.mp4 --step 15 --preset slow --crf 19
+```

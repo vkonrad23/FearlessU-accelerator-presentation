@@ -15,6 +15,8 @@ def main():
     parser.add_argument("frames", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--step", type=int, default=30)
+    parser.add_argument("--preset", default="ultrafast")
+    parser.add_argument("--crf", type=int, default=22)
     args = parser.parse_args()
     files = sorted(args.frames.glob("frame-*.png"))
     if len(files) != (3600 + args.step - 1) // args.step:
@@ -25,7 +27,7 @@ def main():
     command = [
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
         "-s", f"{w}x{h}", "-r", "60", "-i", "-", "-vf", "scale=1920:1080:flags=lanczos",
-        "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
+        "-an", "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(args.output),
     ]
     proc = subprocess.Popen(command, stdin=subprocess.PIPE)
