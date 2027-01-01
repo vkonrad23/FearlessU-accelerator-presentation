@@ -280,6 +280,7 @@ export function InvestorDeck() {
               <h1>FEARLESS<span>U</span></h1>
               <p className={styles.tagline}>{t('Life Beyond Fear. Life Beyond Limits.')}</p>
               <p className={styles.coverDescription}>{t('A more thoughtful way to turn fear into a next step.')}</p>
+              <p className={styles.coverFilmLabel}>{t('An original film inspired by Alexander the Great.')}</p>
               <button className={styles.primaryButton} type="button" onClick={() => goTo(1)}>
                 {t('Discover the opportunity')} <ArrowDown size={16} aria-hidden="true" />
               </button>

@@ -49,16 +49,18 @@ export function AncientVision({ active }: { active: boolean }) {
   return (
     <>
       <div className={styles.art} aria-hidden="true">
-        <Image src={publicAssetPath('/media/ancient-vision.webp')} alt="" fill priority sizes="100vw" />
+        <Image src={publicAssetPath('/media/alexander-cover-poster.webp')} alt="" fill priority sizes="100vw" />
         {enabled && !failed && (
           <video
             ref={video}
             className={ready ? styles.ready : undefined}
-            src={publicAssetPath('/media/ancient-vision.mp4')}
-            muted loop playsInline preload="auto" tabIndex={-1}
+            src={publicAssetPath('/media/alexander-cover.mp4')}
+            poster={publicAssetPath('/media/alexander-cover-poster.webp')}
+            muted playsInline preload="metadata" tabIndex={-1}
             onLoadedData={() => setReady(true)}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
             onError={() => { setFailed(true); setPlaying(false); }}
           />
         )}
@@ -67,7 +69,7 @@ export function AncientVision({ active }: { active: boolean }) {
         <button
           className={styles.toggle}
           type="button"
-          aria-label={playing ? t('Pause background animation') : t('Play background animation')}
+          aria-label={playing ? t('Pause Alexander film') : t('Play Alexander film')}
           onClick={() => {
             if (playing) {
               setPaused(true);

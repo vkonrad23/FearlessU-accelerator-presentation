@@ -46,9 +46,17 @@ def make_rider(batch, collection, materials):
     aim("lowerarm_r", (.05,-1,.18))
     aim("upperarm_l", (.55,-.20,.55))
     aim("lowerarm_l", (-.08,-.35,1))
-    # Preserve the detailed skin texture on the face and hands.
+    # Preserve the imported MakeHuman skin texture on the face and hands.
+    # The imported GLB carries a UV-mapped diffuse texture; clearing this slot
+    # made the rider's face render as a flat procedural color.
+    skin_surface = body.data.materials[0].copy() if body.data.materials else skin
+    skin_surface.name = "Alexander • textured skin"
+    if skin_surface.use_nodes:
+        shader = next((node for node in skin_surface.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
+        if shader:
+            shader.inputs["Roughness"].default_value = .58
     body.data.materials.clear()
-    for material in (skin, bronze, cloth, leather):
+    for material in (skin_surface, bronze, cloth, leather):
         body.data.materials.append(material)
     groups = {g.index:g.name for g in body.vertex_groups}
     def material_region(vertex):
