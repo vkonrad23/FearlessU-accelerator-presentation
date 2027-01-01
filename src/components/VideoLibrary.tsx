@@ -3,15 +3,17 @@
 import { ArrowLeft, ArrowUpRight, Play } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { publicAssetPath } from '@/lib/public-asset-path';
+import { CityFilm } from './CityFilm';
 import { PitchVideo } from './journey/PitchVideo';
 import { VisionFilm } from './journey/VisionFilm';
 import { LaurelMark } from './LaurelMark';
 import styles from './VideoLibrary.module.css';
 
 const chapters = [
-  { id: 'vision-film', number: '01', title: 'Cinematic vision', duration: '00:10' },
-  { id: 'pitch', number: '02', title: 'The founder pitch', duration: '01:01' },
-  { id: 'interface-recording', number: '03', title: 'Current interface recording', duration: '00:12' },
+  { id: 'city-beyond-fear', number: '01', title: 'The City Beyond Fear', duration: '01:00' },
+  { id: 'vision-film', number: '02', title: 'Cinematic vision', duration: '00:10' },
+  { id: 'pitch', number: '03', title: 'The founder pitch', duration: '01:01' },
+  { id: 'interface-recording', number: '04', title: 'Current interface recording', duration: '00:12' },
 ];
 
 export function VideoLibrary() {
@@ -56,6 +58,7 @@ export function VideoLibrary() {
         </nav>
       </section>
 
+      <CityFilm />
       <VisionFilm />
       <PitchVideo />
 

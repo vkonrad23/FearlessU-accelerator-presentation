@@ -143,7 +143,34 @@ test('video library copy has complete Ukrainian translations', () => {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  ['Cinematic vision', 'The founder pitch', 'Current interface recording'].forEach(translated);
+  ['The City Beyond Fear', 'Cinematic vision', 'The founder pitch', 'Current interface recording'].forEach(translated);
+});
+
+test('FearlessU city film uses the supplied MP4, translated copy, and native responsive controls', () => {
+  const video = new URL('../public/media/fearlessu-city-beyond-fear.mp4', import.meta.url);
+  const sourceVideo = new URL('../blender/city/preview/FearlessU_Cinematic_1080p60_Preview.mp4', import.meta.url);
+  const header = readFileSync(video).subarray(0, 12);
+  assert.equal(header.toString('ascii', 4, 8), 'ftyp');
+  assert.equal(statSync(video).size, statSync(sourceVideo).size);
+
+  const poster = new URL('../public/media/fearlessu-city-beyond-fear-poster.jpg', import.meta.url);
+  assert.ok(statSync(poster).size < 500_000);
+  assert.deepEqual(readFileSync(poster).subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]));
+
+  const componentPath = new URL('../src/components/CityFilm.tsx', import.meta.url);
+  const component = readFileSync(componentPath, 'utf8');
+  assert.match(component, /publicAssetPath\('\/media\/fearlessu-city-beyond-fear\.mp4'\)/);
+  assert.match(component, /controls\s+playsInline\s+preload="metadata"/);
+  assert.doesNotMatch(component, /autoPlay/);
+  const parsed = ts.createSourceFile(componentPath.pathname, component, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't') {
+      const argument = node.arguments[0];
+      if (argument && ts.isStringLiteral(argument)) translated(argument.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(parsed);
 });
 
 test('public asset URLs include the configured export base path', () => {
@@ -151,6 +178,8 @@ test('public asset URLs include the configured export base path', () => {
   assert.equal(publicAssetPath('/ai-companion-hologram.webp', ''), '/ai-companion-hologram.webp');
   for (const asset of [
     '/media/fearlessu-life-beyond-fear.mp4',
+    '/media/fearlessu-city-beyond-fear.mp4',
+    '/media/fearlessu-city-beyond-fear-poster.jpg',
     pitchMedia.video,
     pitchMedia.walkthrough.video,
     pitchMedia.captions.en,

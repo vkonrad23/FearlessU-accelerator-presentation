@@ -72,6 +72,8 @@ jobs:
             esac
           }
 
+          check_asset media/fearlessu-city-beyond-fear.mp4 video/mp4
+          check_asset media/fearlessu-city-beyond-fear-poster.jpg image/jpeg
           check_asset media/fearlessu-life-beyond-fear.mp4 video/mp4
           check_asset media/fearlessu-pitch.mp4 video/mp4
           check_asset media/fearlessu-prototype-walkthrough.mp4 video/mp4

@@ -19,7 +19,7 @@ A bilingual, 12-slide presentation for FearlessU, an early-stage AI-powered CBT 
 
 ## Films and demos
 
-The presentation links to `/videos/`, a responsive page with the original 10-second cinematic film, the 61-second founder pitch, and a 12-second silent recording of the local interface. The videos and posters are served from `public/media/`; the pitch includes English and Ukrainian captions and a readable transcript. Playback is user-initiated, uses native HTML video controls, and is verified against the GitHub Pages base path during deployment.
+The presentation links to `/videos/`, a responsive page with the 60-second, 1080p “FearlessU — The City Beyond Fear” film, the original 10-second cinematic film, the 61-second founder pitch, and a 12-second silent recording of the local interface. The videos and posters are served from `public/media/`; the pitch includes English and Ukrainian captions and a readable transcript. Playback is user-initiated, uses native HTML video controls, and is verified against the GitHub Pages base path during deployment.
 
 ## Run and verify
 
@@ -48,7 +48,8 @@ npm run preview
 - `src/app/page.tsx` renders the live `InvestorDeck`.
 - `src/components/InvestorDeck.tsx` contains the 12-slide narrative, keyboard handling, and slide controls.
 - `src/components/InvestorDeck.module.css` defines the midnight-violet visual system, 16:9 desktop frames, mobile layouts, and reduced-motion behavior.
-- `src/app/videos/page.tsx` and `src/components/VideoLibrary.tsx` expose the three supplied video experiences without replacing the investor deck.
+- `src/app/videos/page.tsx` and `src/components/VideoLibrary.tsx` expose the supplied video experiences without replacing the investor deck.
+- `src/components/CityFilm.tsx` renders the 1080p city film using the source MP4, its poster, and base-path-aware public asset URLs.
 - `src/components/journey/VisionFilm.tsx` and `PitchVideo.tsx` render native video sources, captions, and the founder transcript.
 - `src/components/journey/HeroProductPreview.tsx` provides the local interactive prototype embedded on slide 5.
 - `src/data/businessContent.ts` and `src/data/partnerContent.ts` hold founder, contact, and product-development facts.
